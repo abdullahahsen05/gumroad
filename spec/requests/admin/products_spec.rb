@@ -84,6 +84,11 @@ describe "Admin::LinksController Scenario", type: :system, js: true do
     expect(page).to have_alert(text: "Published!")
     expect(product.reload.purchase_disabled_at?).to eq(false)
 
+    # It reverts the button label after the action completes
+    within_section(product.name, section_element: :article) do
+      expect(page).to have_button("Publish", wait: 3)
+    end
+
     # It unpublishes the product
     page.refresh
     within_section(product.name, section_element: :article) do

@@ -1,8 +1,3 @@
-// TODO: the done effect is misleading when we show the reverse of the label
-//! as it implies that when you click again to undo the action
-//! it will show back the initial label when the undo action is done
-//! but it keeps showing the done label that was initially set in the prop of this component
-
 import * as React from "react";
 import typia from "typia";
 
@@ -26,6 +21,8 @@ type AdminActionButtonProps = {
   class?: string | null;
 };
 
+const DONE_RESET_DELAY_MS = 2000;
+
 export const AdminActionButton = ({
   url,
   method,
@@ -40,6 +37,12 @@ export const AdminActionButton = ({
   class: className,
 }: AdminActionButtonProps) => {
   const [state, setState] = React.useState<"initial" | "loading" | "done">("initial");
+
+  React.useEffect(() => {
+    if (state !== "done") return;
+    const timeout = window.setTimeout(() => setState("initial"), DONE_RESET_DELAY_MS);
+    return () => window.clearTimeout(timeout);
+  }, [state]);
 
   const handleSubmit = async () => {
     // eslint-disable-next-line no-alert
